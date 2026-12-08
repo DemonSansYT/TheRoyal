@@ -35,8 +35,9 @@ input:focus{border-color:var(--gold)}
 .b{font:700 14px "Segoe UI",sans-serif;letter-spacing:1px;text-transform:uppercase;padding:11px 14px;background:var(--gold);color:#111;border:0;border-bottom:3px solid #8a6a00;width:100%;margin-bottom:10px;cursor:pointer}
 .b:active{transform:translateY(2px);border-bottom-width:1px}
 .b.g{background:#555;color:#fff;border-bottom-color:#222}
-#auth{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
-#auth .card{width:100%;max-width:340px;text-align:center}
+#auth{overflow:auto;position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#auth .card{width:100%;max-width:340px;text-align:center;margin:auto}
+.dc{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-weight:700}.dc img{width:30px;height:30px;border-radius:8px}
 #auth .logo{font-size:44px;margin-bottom:16px}#auth .logo .t{display:block;font-size:18px;letter-spacing:7px}
 .err{color:#ff6b6b;min-height:20px;font-size:14px}
 .av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#777;flex:none;border:2px solid #111}
@@ -81,6 +82,8 @@ input:focus{border-color:var(--gold)}
   <button class="b" onclick="go(false)">Giriş Yap</button>
   <button class="b g" onclick="go(true)">Kayıt Ol</button>
   <div class="tag">Kullanıcı adına basıp listeden ismini seç. İlk kez giriyorsan şifreni yaz (en az 6 karakter) ve Kayıt Ol'a bas.</div>
+  <div class="tag" style="margin-top:16px">Eğer çeteye yeni katıldıysan ve ismini bulamıyorsan bana ulaş.</div>
+  <div class="dc"><img src="data:image/png;base64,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" alt="Discord"><span>demonsans</span></div>
 </div></div>
 
 <header><div class="logo"><span class="t">The</span> <span class="r">Royal</span></div></header>
@@ -160,7 +163,7 @@ input:focus{border-color:var(--gold)}
   <button data-p="profile"><svg><use href="#i-user"/></svg></button>
 </nav>
 
-<div id="plist" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:20px" onclick="this.style.display='none'"><div class="card" style="width:100%;max-width:320px;margin:0"><h2>Çete Üyeleri</h2><div id="mlist"></div></div></div>
+<div id="plist" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:20px" onclick="if(event.target===this)this.style.display='none'"><div class="card" style="width:100%;max-width:320px;margin:0"><h2>Çete Üyeleri</h2><input id="ms" placeholder="İsim ara..." oninput="renderList()" autocomplete="off"><div id="mlist" style="max-height:48vh;overflow:auto"></div></div></div>
 <div id="modal" onclick="this.style.display='none'"><div class="card">
   <img id="mimg" class="av big" alt=""><h3><span id="mname"></span><span id="mbadge"></span></h3><p id="mstat" class="tag"></p>
 </div></div>
@@ -175,9 +178,11 @@ const FIREBASE_CONFIG={
   messagingSenderId:"170529459223",
   appId:"1:170529459223:web:8efcd83227e5abc82ea052"
 };
-const MEMBERS=['CarlJhonson']; // çete üyeleri: yeni isimleri buraya ekle (Firebase kurallarına da eklenmeli)
-const DEVS=['carljhonson'];
 const DOMAIN='@theroyal.game';
+const MEMBERS=["abramonarch", "AloneDark46", "AlooWaxy", "arda_caldemir", "Arthur.", "Ayhan.", "BenzinMisali", "CarlJhonson", "Chievsta", "CrowL", "Demise.", "dipsy", "Dread", "Ecee", "emrcnn", "EnriquE", "ero.", "fehmi_yaman", "Fiero", "GqkanBabaYT", "Gwizdek", "Husamviyuviyu", "ihsan1910", "JonieR", "KaraAslan", "Lance.", "lil_can", "Lofyt", "lpgmisali", "Lucizel", "Luzy.", "maraz", "Marazali_", "Me..", "Mete_kalender", "MRT", "Murat.", "necip2", "Officer", "OGKayra", "omar_Polatalemdar", "Ouz.", "Reawalp.", "Ringleader", "Rivacy", "Sherlock", "SlayGet0r", "soul", "static.", "Umutcan_0307", "Wrench", "xxx", "ykkral"]; // yeni üye eklerken Firebase kurallarına da ekle
+const keyOf=n=>String(n).toLowerCase().replace(/\./g,'-dot-'); // e-posta ve veritabanı anahtarı için nokta kodlaması
+const emailOf=n=>keyOf(n)+DOMAIN;
+const DEVS=['carljhonson'];
 const $=id=>document.getElementById(id);
 const isDev=n=>DEVS.includes(String(n).toLowerCase());
 const badge=n=>isDev(n)?'<span class="dev">Geliştirici</span>':'';
@@ -203,20 +208,29 @@ const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.s
 load(V+'app-compat.js').then(()=>Promise.all([load(V+'auth-compat.js'),load(V+'database-compat.js')])).then(()=>{
   firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();
   auth.onAuthStateChanged(u=>{if(!u)return;
-    const n=MEMBERS.find(m=>m.toLowerCase()+DOMAIN===u.email);
+    const n=MEMBERS.find(m=>emailOf(m)===u.email);
     if(!n){auth.signOut();return}
     me=n;start()});
 }).catch(()=>{$('aerr').textContent='Bağlantı kurulamadı. İnternetini kontrol et.'});
 
 /* Giriş / kayıt */
-function openList(){$('mlist').innerHTML='';MEMBERS.forEach(n=>{const d=document.createElement('div');d.className='mem';d.textContent=n;d.onclick=()=>{$('u').value=n};$('mlist').append(d)});$('plist').style.display='flex'}
+function openList(){$('ms').value='';renderList();$('plist').style.display='flex';setTimeout(()=>$('ms').focus(),50)}
+function renderList(){
+  const q=$('ms').value.trim().toLowerCase(),last=localStorage.getItem('tr_last');
+  const l=MEMBERS.filter(n=>n.toLowerCase().includes(q)).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+  const i=l.indexOf(last);if(i>0){l.splice(i,1);l.unshift(last)}
+  $('mlist').innerHTML='';
+  l.forEach(n=>{const d=document.createElement('div');d.className='mem';d.textContent=n;
+    if(n===last){const t=document.createElement('small');t.textContent='  · son seçilen';t.style.opacity='.5';d.append(t)}
+    d.onclick=()=>{$('u').value=n;localStorage.setItem('tr_last',n);$('plist').style.display='none'};$('mlist').append(d)});
+  if(!l.length){const d=document.createElement('div');d.className='tag';d.textContent='İsim bulunamadı.';$('mlist').append(d)}}
 const err=t=>$('aerr').textContent=t;
 function go(up){
   const n=$('u').value,p=$('p').value;
   if(!MEMBERS.includes(n))return err('Önce listeden kullanıcı adını seç.');
   if(p.length<6)return err('Şifre en az 6 karakter olmalı.');
   if(!auth)return err('Bağlanıyor, bir saniye bekle...');
-  err('');const em=n.toLowerCase()+DOMAIN;
+  err('');const em=emailOf(n);
   (up?auth.createUserWithEmailAndPassword(em,p):auth.signInWithEmailAndPassword(em,p)).catch(e=>{const c=e.code;
     err(c==='auth/email-already-in-use'?"Bu hesap zaten açılmış. Giriş Yap'a bas.":
         c==='auth/weak-password'?'Şifre en az 6 karakter olmalı.':
@@ -229,7 +243,7 @@ function logout(){const T=firebase.database.ServerValue.TIMESTAMP;
   Promise.all([pr.child('online').set(false),pr.child('last').set(T)]).finally(()=>auth.signOut().then(()=>location.reload()))}
 
 /* Avatar */
-const avOf=n=>(PRES[String(n).toLowerCase()]||{}).av||DEF_AV;
+const avOf=n=>(PRES[keyOf(n)]||{}).av||DEF_AV;
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);
@@ -246,7 +260,7 @@ function scrollDown(){$('msgs').scrollTop=1e9}
 function send(){const x=$('cin').value.trim();if(!x||!db)return;$('cin').value='';
   db.ref('messages').push({n:me,x:x.slice(0,300),t:firebase.database.ServerValue.TIMESTAMP})}
 function profile(n){
-  const p=PRES[n.toLowerCase()]||{},on=!!p.online;
+  const p=PRES[keyOf(n)]||{},on=!!p.online;
   $('mname').textContent=n;$('mbadge').innerHTML=badge(n);$('mimg').src=avOf(n);
   let st=on?'Çevrimiçi':'Çevrimdışı';
   if(!on&&p.last)st+=' · son görülme '+new Date(p.last).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -256,7 +270,7 @@ function profile(n){
 function start(){
   $('auth').style.display='none';$('pname').textContent=me;$('pbadge').innerHTML=badge(me);
   $('hi').textContent='HOŞ GELDİN, '+me.toUpperCase();$('cmode').textContent='Canlı sohbet';
-  pr=db.ref('presence/'+me.toLowerCase());
+  pr=db.ref('presence/'+keyOf(me));
   db.ref('.info/connected').on('value',s=>{if(!s.val())return;
     pr.child('online').onDisconnect().set(false);
     pr.child('last').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
