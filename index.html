@@ -57,7 +57,11 @@ textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);background:
 textarea:focus{border-color:var(--gold)}
 .annx{white-space:pre-wrap;word-break:break-word}
 .ai{text-align:center;font-size:12px;opacity:.45;margin-top:42px}
-.dev{display:inline-block;background:#1e6fe0;color:#fff;font:700 11px "Segoe UI",sans-serif;letter-spacing:1px;padding:3px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
+.dev{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#1457c8,#2fb4ff);color:#fff;font:800 11px Impact,"Arial Black",sans-serif;letter-spacing:1.6px;padding:3px 10px 3px 7px;margin-left:8px;vertical-align:middle;text-transform:uppercase;border:1px solid #8fdcff;border-radius:3px;box-shadow:0 0 10px #2a8cffaa,inset 0 0 6px #ffffff55;text-shadow:0 1px 0 #0a3f8f}
+.dev svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dev::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffffb0,transparent);animation:sh 3s infinite}
+@keyframes sh{to{left:140%}}
+input{color-scheme:dark}[data-theme="light"] input{color-scheme:light}
 .mr{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .mr .n{flex:1;line-height:1.3}.mr .n small{display:block;opacity:.55;font-size:12px}
 .mr input{width:92px;margin:0;text-align:right}
@@ -77,6 +81,7 @@ textarea:focus{border-color:var(--gold)}
 <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h18v13H10l-5 4v-4H3z"/></symbol>
 <symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01" stroke-linecap="round"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
 </defs></svg>
 
@@ -98,7 +103,6 @@ textarea:focus{border-color:var(--gold)}
 <section class="page on" id="home">
   <div class="hero"><svg><use href="#crown"/></svg><div class="logo"><span class="t">The</span><span class="r">Royal</span></div></div>
   <p class="hi" id="hi"></p>
-  <div class="card" id="ann" style="display:none"><h2>Duyuru</h2><div class="annx" id="annx"></div><div class="tag" id="annt" style="margin-top:8px"></div></div>
   <div class="motto">
     <p><span class="y">Saygı</span> hak edilir.</p>
     <p><span class="y">Güven</span> kazanılır.</p>
@@ -145,8 +149,11 @@ textarea:focus{border-color:var(--gold)}
   <div class="card" id="devbox" style="display:none">
     <p style="margin-bottom:10px"><b>Duyuru gönder</b> <span class="tag">(sadece geliştirici görür)</span></p>
     <textarea id="annin" maxlength="500" placeholder="Herkese gidecek duyuru..."></textarea>
-    <button class="b" onclick="postAnn()">Yayınla</button>
-    <div class="tag" id="annst"></div>
+    <label class="tag">Zamanlamak için tarih ve saat seç (hemen yayınlamak için boş bırak):</label>
+    <input type="datetime-local" id="schat" style="margin-top:6px">
+    <div class="row"><button class="b" onclick="postAnn()">Hemen Yayınla</button><button class="b g" onclick="postSched()">Zamanla</button></div>
+    <div class="tag" id="annst" style="margin-top:8px"></div>
+    <div id="schlist" style="margin-top:12px"></div>
   </div>
 </section>
 
@@ -207,7 +214,7 @@ const emailOf=n=>keyOf(n)+DOMAIN;
 const DEVS=['carljhonson'];
 const $=id=>document.getElementById(id);
 const isDev=n=>DEVS.includes(String(n).toLowerCase());
-const badge=n=>isDev(n)?'<span class="dev">Geliştirici</span>':'';
+const badge=n=>isDev(n)?'<span class="dev"><svg><use href="#i-code"/></svg>Geliştirici</span>':'';
 const DEF_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#777"/><circle cx="5" cy="4" r="2" fill="#ddd"/><path d="M1.5 10a3.5 3.5 0 017 0z" fill="#ddd"/></svg>');
 let me=null,db=null,auth=null,pr=null,PRES={};
 
@@ -311,6 +318,19 @@ async function enablePush(){const st=$('pst');
     if(p!=='granted')return st.textContent='İzin verilmedi. Tarayıcı ayarlarından bu site için bildirimlere izin ver.';
     await regToken();st.textContent='Bildirimler açık.'
   }catch(e){st.textContent='Hata: '+(e.code||e.message)}}
+function postSched(){const x=$('annin').value.trim(),v=$('schat').value;
+  if(!x||!v)return $('annst').textContent='Mesajı yaz ve tarih/saat seç.';
+  const at=new Date(v).getTime();
+  if(!(at>Date.now()+30000))return $('annst').textContent='Zaman ileride olmalı.';
+  db.ref('scheduled').push({at,x:x.slice(0,500)}).then(()=>{$('annin').value='';$('schat').value='';$('annst').textContent='Zamanlandı.'})
+   .catch(()=>{$('annst').textContent='Zamanlanamadı. Firebase kuralları güncel mi?'})}
+function renderSched(s){const v=s.val()||{},l=$('schlist');l.innerHTML='';
+  Object.entries(v).sort((a,b)=>a[1].at-b[1].at).forEach(([id,j])=>{
+    const d=document.createElement('div');d.className='mem';d.style.cursor='default';
+    const t=document.createElement('b');t.style.color='var(--gold)';t.textContent=new Date(j.at).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const m=document.createElement('div');m.textContent=j.x;m.style.margin='4px 0 8px';
+    const x=document.createElement('button');x.className='b g';x.style.margin='0';x.textContent='İptal et';x.onclick=()=>db.ref('scheduled/'+id).remove();
+    d.append(t,m,x);l.append(d)})}
 function start(){
   $('auth').style.display='none';$('pname').textContent=me;$('pbadge').innerHTML=badge(me);
   $('hi').textContent='HOŞ GELDİN, '+me.toUpperCase();$('cmode').textContent='Canlı sohbet';
@@ -321,11 +341,9 @@ function start(){
     pr.child('online').set(true)});
   db.ref('presence').on('value',s=>{PRES=s.val()||{};$('pimg').src=avOf(me);
     document.querySelectorAll('img[data-u]').forEach(i=>i.src=avOf(i.dataset.u))});
-  if(isDev(me))$('devbox').style.display='block';
+  if(isDev(me)){$('devbox').style.display='block';db.ref('scheduled').on('value',renderSched)}
   if(VAPID_KEY&&window.Notification&&Notification.permission==='granted')regToken().then(()=>{$('pst').textContent='Bildirimler açık.'}).catch(()=>{});
   db.ref('announcements').limitToLast(1).on('child_added',s=>{const a=s.val();ANNKEY=s.key;
-    $('annx').textContent=a.x;$('annt').textContent=new Date(a.t).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    $('ann').style.display='block';
     if(localStorage.getItem('tr_ann')!==s.key){$('annpx').textContent=a.x;$('annm').style.display='flex'}});
   db.ref('messages').limitToLast(60).on('child_added',s=>row(s.val()));
 }
