@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Royal</title>
+<style>
+:root{--bg:#262626;--bar:#c2c2c2;--card:#303030;--line:#4a4a4a;--text:#e8e8e8;--gold:#e8b923;--ink:#111;--nav:#1a1a1a}
+[data-theme="light"]{--bg:#cdcdcd;--card:#e4e4e4;--line:#aaa;--text:#1a1a1a;--bar:#9a9a9a;--nav:#bbb}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg) repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 6px);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:78px;transition:background-color .3s}
+.logo{font-family:Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:2px;line-height:1;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 0 #000}
+.logo .t{color:#fff}.logo .r{color:var(--gold)}
+header{background:linear-gradient(#d2d2d2,#b4b4b4);height:62px;position:sticky;top:0;z-index:5;border-bottom:3px solid #111;box-shadow:0 3px 10px #0008}
+header .logo{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:28px}
+main{max-width:620px;margin:0 auto;padding:22px 16px}
+.page{display:none}.page.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font:700 15px Impact,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);padding:16px;margin-bottom:14px;line-height:1.65;font-size:15px}
+.hero{text-align:center;padding:26px 0 8px}
+.hero svg{width:64px;height:64px;color:var(--gold);filter:drop-shadow(0 2px 0 #000)}
+.hero .logo{font-size:52px;margin-top:10px}.hero .logo .t{display:block;font-size:22px;letter-spacing:8px;margin-bottom:4px}
+.hi{text-align:center;opacity:.6;font-size:13px;letter-spacing:1px;margin:6px 0 26px}
+.motto{text-align:center;font-size:21px;font-weight:600}
+.motto p{padding:14px 0;border-top:1px solid var(--line)}.motto p:last-child{border-bottom:1px solid var(--line)}
+.y{color:var(--gold);font-weight:800;letter-spacing:1px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:3px solid #111;display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;background:none;border:0;border-top:3px solid transparent;margin-top:-3px;padding:12px 0;color:#888;cursor:pointer;transition:.2s}
+nav button svg{width:25px;height:25px;display:block;margin:auto}
+nav button:active{transform:scale(.88)}
+nav button.on{color:var(--gold);border-top-color:var(--gold)}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);background:#00000030;color:var(--text);width:100%;margin-bottom:10px;border-radius:0;outline:0}
+input:focus{border-color:var(--gold)}
+.b{font:700 14px "Segoe UI",sans-serif;letter-spacing:1px;text-transform:uppercase;padding:11px 14px;background:var(--gold);color:#111;border:0;border-bottom:3px solid #8a6a00;width:100%;margin-bottom:10px;cursor:pointer}
+.b:active{transform:translateY(2px);border-bottom-width:1px}
+.b.g{background:#555;color:#fff;border-bottom-color:#222}
+#auth{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+#auth .card{width:100%;max-width:340px;text-align:center}
+#auth .logo{font-size:44px;margin-bottom:16px}#auth .logo .t{display:block;font-size:18px;letter-spacing:7px}
+.err{color:#ff6b6b;min-height:20px;font-size:14px}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#777;flex:none;border:2px solid #111}
+.big{width:110px;height:110px;display:block;margin:0 auto 10px;border-color:var(--gold)}
+#msgs{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.m{display:flex;gap:10px;align-items:flex-start}
+.m b{cursor:pointer;color:var(--gold)}.m small{opacity:.5;margin-left:6px}
+.row{display:flex;gap:8px}.row input{margin:0}.row .b{width:auto;margin:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:30}
+#modal .card{min-width:260px;text-align:center}
+.tag{font-size:13px;opacity:.7}
+.ai{text-align:center;font-size:12px;opacity:.45;margin-top:42px}
+.dev{display:inline-block;background:#1e6fe0;color:#fff;font:700 11px "Segoe UI",sans-serif;letter-spacing:1px;padding:3px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
+.mr{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mr .n{flex:1;line-height:1.3}.mr .n small{display:block;opacity:.55;font-size:12px}
+.mr input{width:92px;margin:0;text-align:right}
+.mr .res{width:96px;text-align:right;color:var(--gold);font-weight:700}
+.sum{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.sum div{display:flex;justify-content:space-between;padding:4px 0}
+.sum .net{font-size:19px;font-weight:800;color:var(--gold);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.mem{padding:13px 14px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;text-align:left}
+.mem:active{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3zM3 7l4.5 4L12 4l4.5 7L21 7l-2 9H5z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+<symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12"/><circle cx="12" cy="12" r="3"/><path d="M5 9v.01M19 15v.01"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h18v13H10l-5 4v-4H3z"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01" stroke-linecap="round"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+</defs></svg>
+
+<div id="auth"><div class="card">
+  <div class="logo"><span class="t">The</span><span class="r">Royal</span></div>
+  <input id="u" placeholder="Kullanıcı adı seç" readonly onclick="openList()" style="cursor:pointer">
+  <input id="p" type="password" placeholder="Şifre" autocomplete="current-password">
+  <div class="err" id="aerr"></div>
+  <button class="b" onclick="go(false)">Giriş Yap</button>
+  <button class="b g" onclick="go(true)">Kayıt Ol</button>
+  <div class="tag">Kullanıcı adına basıp listeden ismini seç. İlk kez giriyorsan şifreni yaz (en az 6 karakter) ve Kayıt Ol'a bas.</div>
+</div></div>
+
+<header><div class="logo"><span class="t">The</span> <span class="r">Royal</span></div></header>
+
+<main>
+<section class="page on" id="home">
+  <div class="hero"><svg><use href="#crown"/></svg><div class="logo"><span class="t">The</span><span class="r">Royal</span></div></div>
+  <p class="hi" id="hi"></p>
+  <div class="motto">
+    <p><span class="y">Saygı</span> hak edilir.</p>
+    <p><span class="y">Güven</span> kazanılır.</p>
+    <p><span class="y">Sadakat</span> karşılık bulur.</p>
+  </div>
+  <p class="ai">Bu uygulama yapay zeka ile hazırlanmıştır</p>
+</section>
+
+<section class="page" id="money">
+  <h2>Kâr Hesaplayıcı</h2>
+  <div class="card">
+    <div class="mr"><div class="n">Esrar<small>1 gr = 250$</small></div><input type="number" min="0" inputmode="decimal" id="g_esrar" placeholder="gram" oninput="calc()"><div class="res" id="r_esrar">0$</div></div>
+    <div class="mr"><div class="n">Kokain<small>1 gr = 500$</small></div><input type="number" min="0" inputmode="decimal" id="g_kokain" placeholder="gram" oninput="calc()"><div class="res" id="r_kokain">0$</div></div>
+    <div class="mr"><div class="n">Eroin<small>1 gr = 600$</small></div><input type="number" min="0" inputmode="decimal" id="g_eroin" placeholder="gram" oninput="calc()"><div class="res" id="r_eroin">0$</div></div>
+    <div class="mr"><div class="n">Meth<small>1 gr = 450$</small></div><input type="number" min="0" inputmode="decimal" id="g_meth" placeholder="gram" oninput="calc()"><div class="res" id="r_meth">0$</div></div>
+    <div class="mr"><div class="n">Faiz<small>Yazılan sayının %2'si</small></div><input type="number" min="0" inputmode="decimal" id="g_faiz" placeholder="$" oninput="calc()"><div class="res" id="r_faiz">0$</div></div>
+    <div class="sum">
+      <div><span>Toplam gelir</span><span id="tot">0$</span></div>
+      <div><span>Faiz kesintisi</span><span id="tf">0$</span></div>
+      <div class="net"><span>Net kâr</span><span id="net">0$</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="chat">
+  <h2>Sohbet</h2>
+  <div class="tag" id="cmode" style="margin-bottom:8px"></div>
+  <div id="msgs" class="card"></div>
+  <div class="row"><input id="cin" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')send()"><button class="b" onclick="send()">Gönder</button></div>
+</section>
+
+<section class="page" id="settings">
+  <h2>Ayarlar</h2>
+  <div class="card">
+    <p style="margin-bottom:12px">Arka plan tonu</p>
+    <div class="row"><button class="b g" onclick="theme('dark')">Koyu</button><button class="b g" onclick="theme('light')">Açık</button></div>
+  </div>
+</section>
+
+<section class="page" id="info">
+  <h2>Bilgilendirme</h2>
+  <div class="card">
+    <p>Bu site/uygulama, Grand Theft Auto: San Andreas oyununa çeşitli modlar eklenerek oynanan bir sunucuda, <b>yalnızca oyun içinde</b> geçerli olan ekonomi sisteminin daha kolay hesaplanabilmesi amacıyla geliştirilmiş bir araçtır.</p><br>
+    <p>Burada geçen tüm kazançlar sanal oyun parasıdır. Bu sistemlerden <b>kesinlikle gerçek para kazanılamaz</b>, gerçek paraya çevrilemez ve gerçek hayatta hiçbir karşılığı yoktur.</p><br>
+    <p>İçeriğin tamamı kurgusal bir rol yapma (roleplay) ortamına aittir. <b>Uyuşturucu satıcılığına ve her türlü yasa dışı faaliyete gerçek hayatta asla teşvik etmiyoruz</b> ve bu tür durumlara tamamen karşıyız.</p><br>
+    <p>Site herkese açık değildir; yalnızca sunucudaki topluluk üyelerinin kullanımı içindir. Sunucu, Rockstar Games veya Take-Two Interactive ile bağlantılı değildir.</p>
+  </div>
+</section>
+
+<section class="page" id="profile">
+  <h2>Profil</h2>
+  <div class="card" style="text-align:center">
+    <img id="pimg" class="av big" alt="">
+    <h3><span id="pname"></span><span id="pbadge"></span></h3>
+    <p class="tag" style="margin:6px 0 14px"><span class="dot" style="background:#3ddc84"></span>Çevrimiçi</p>
+    <input type="file" id="file" accept="image/*" hidden onchange="pick(this.files[0])">
+    <button class="b" onclick="file.click()">Fotoğraf Seç</button>
+    <button class="b g" onclick="logout()">Çıkış Yap</button>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-p="home" class="on"><svg><use href="#i-home"/></svg></button>
+  <button data-p="money"><svg><use href="#i-money"/></svg></button>
+  <button data-p="chat"><svg><use href="#i-chat"/></svg></button>
+  <button data-p="settings"><svg><use href="#i-set"/></svg></button>
+  <button data-p="info"><svg><use href="#i-info"/></svg></button>
+  <button data-p="profile"><svg><use href="#i-user"/></svg></button>
+</nav>
+
+<div id="plist" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:20px" onclick="this.style.display='none'"><div class="card" style="width:100%;max-width:320px;margin:0"><h2>Çete Üyeleri</h2><div id="mlist"></div></div></div>
+<div id="modal" onclick="this.style.display='none'"><div class="card">
+  <img id="mimg" class="av big" alt=""><h3><span id="mname"></span><span id="mbadge"></span></h3><p id="mstat" class="tag"></p>
+</div></div>
+
+<script>
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCMC2EqJTnyBUzkmfolRciSKKVTjZxngHw",
+  authDomain:"cnrtheroyal.firebaseapp.com",
+  databaseURL:"https://cnrtheroyal-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"cnrtheroyal",
+  storageBucket:"cnrtheroyal.firebasestorage.app",
+  messagingSenderId:"170529459223",
+  appId:"1:170529459223:web:8efcd83227e5abc82ea052"
+};
+const MEMBERS=['CarlJhonson']; // çete üyeleri: yeni isimleri buraya ekle (Firebase kurallarına da eklenmeli)
+const DEVS=['carljhonson'];
+const DOMAIN='@theroyal.game';
+const $=id=>document.getElementById(id);
+const isDev=n=>DEVS.includes(String(n).toLowerCase());
+const badge=n=>isDev(n)?'<span class="dev">Geliştirici</span>':'';
+const DEF_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#777"/><circle cx="5" cy="4" r="2" fill="#ddd"/><path d="M1.5 10a3.5 3.5 0 017 0z" fill="#ddd"/></svg>');
+let me=null,db=null,auth=null,pr=null,PRES={};
+
+/* Sayfalar */
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===b.dataset.p));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.p==='chat')scrollDown()};
+function theme(t){document.documentElement.dataset.theme=t;localStorage.setItem('tr_theme',t)}
+theme(localStorage.getItem('tr_theme')||'dark');
+
+/* Kâr hesabı */
+function calc(){const P={esrar:250,kokain:500,eroin:600,meth:450},f=n=>(Math.round(n*100)/100).toLocaleString('tr')+'$';let t=0;
+  for(const k in P){const v=(+$('g_'+k).value||0)*P[k];$('r_'+k).textContent=f(v);t+=v}
+  const fz=(+$('g_faiz').value||0)*0.02;$('r_faiz').textContent=f(fz);$('tot').textContent=f(t);$('tf').textContent='-'+f(fz);$('net').textContent=f(t-fz)}
+
+/* Firebase yükle */
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
+load(V+'app-compat.js').then(()=>Promise.all([load(V+'auth-compat.js'),load(V+'database-compat.js')])).then(()=>{
+  firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();
+  auth.onAuthStateChanged(u=>{if(!u)return;
+    const n=MEMBERS.find(m=>m.toLowerCase()+DOMAIN===u.email);
+    if(!n){auth.signOut();return}
+    me=n;start()});
+}).catch(()=>{$('aerr').textContent='Bağlantı kurulamadı. İnternetini kontrol et.'});
+
+/* Giriş / kayıt */
+function openList(){$('mlist').innerHTML='';MEMBERS.forEach(n=>{const d=document.createElement('div');d.className='mem';d.textContent=n;d.onclick=()=>{$('u').value=n};$('mlist').append(d)});$('plist').style.display='flex'}
+const err=t=>$('aerr').textContent=t;
+function go(up){
+  const n=$('u').value,p=$('p').value;
+  if(!MEMBERS.includes(n))return err('Önce listeden kullanıcı adını seç.');
+  if(p.length<6)return err('Şifre en az 6 karakter olmalı.');
+  if(!auth)return err('Bağlanıyor, bir saniye bekle...');
+  err('');const em=n.toLowerCase()+DOMAIN;
+  (up?auth.createUserWithEmailAndPassword(em,p):auth.signInWithEmailAndPassword(em,p)).catch(e=>{const c=e.code;
+    err(c==='auth/email-already-in-use'?"Bu hesap zaten açılmış. Giriş Yap'a bas.":
+        c==='auth/weak-password'?'Şifre en az 6 karakter olmalı.':
+        c==='auth/network-request-failed'?'İnternet bağlantısı yok.':
+        c==='auth/operation-not-allowed'?'Giriş yöntemi kapalı (Firebase ayarı eksik).':
+        c==='auth/too-many-requests'?'Çok fazla deneme, biraz bekle.':
+        'Şifre yanlış ya da hesap henüz açılmamış.')})}
+$('p').onkeydown=e=>{if(e.key==='Enter')go(false)};
+function logout(){const T=firebase.database.ServerValue.TIMESTAMP;
+  Promise.all([pr.child('online').set(false),pr.child('last').set(T)]).finally(()=>auth.signOut().then(()=>location.reload()))}
+
+/* Avatar */
+const avOf=n=>(PRES[String(n).toLowerCase()]||{}).av||DEF_AV;
+function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);
+  pr.child('av').set(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)}
+
+/* Sohbet */
+function row(m){
+  const d=document.createElement('div');d.className='m';
+  const img=document.createElement('img');img.className='av';img.dataset.u=m.n;img.src=avOf(m.n);
+  const t=document.createElement('div'),b=document.createElement('b');b.textContent=m.n;b.onclick=()=>profile(m.n);
+  const s=document.createElement('small');s.textContent=new Date(m.t).toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'});
+  const p=document.createElement('div');p.textContent=m.x;t.append(b,s,p);d.append(img,t);$('msgs').append(d);scrollDown()}
+function scrollDown(){$('msgs').scrollTop=1e9}
+function send(){const x=$('cin').value.trim();if(!x||!db)return;$('cin').value='';
+  db.ref('messages').push({n:me,x:x.slice(0,300),t:firebase.database.ServerValue.TIMESTAMP})}
+function profile(n){
+  const p=PRES[n.toLowerCase()]||{},on=!!p.online;
+  $('mname').textContent=n;$('mbadge').innerHTML=badge(n);$('mimg').src=avOf(n);
+  let st=on?'Çevrimiçi':'Çevrimdışı';
+  if(!on&&p.last)st+=' · son görülme '+new Date(p.last).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  $('mstat').innerHTML='<span class="dot" style="background:'+(on?'#3ddc84':'#888')+'"></span>'+st;
+  $('modal').style.display='flex'}
+
+function start(){
+  $('auth').style.display='none';$('pname').textContent=me;$('pbadge').innerHTML=badge(me);
+  $('hi').textContent='HOŞ GELDİN, '+me.toUpperCase();$('cmode').textContent='Canlı sohbet';
+  pr=db.ref('presence/'+me.toLowerCase());
+  db.ref('.info/connected').on('value',s=>{if(!s.val())return;
+    pr.child('online').onDisconnect().set(false);
+    pr.child('last').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
+    pr.child('online').set(true)});
+  db.ref('presence').on('value',s=>{PRES=s.val()||{};$('pimg').src=avOf(me);
+    document.querySelectorAll('img[data-u]').forEach(i=>i.src=avOf(i.dataset.u))});
+  db.ref('messages').limitToLast(60).on('child_added',s=>row(s.val()));
+}
+</script>
+</body>
+</html>
