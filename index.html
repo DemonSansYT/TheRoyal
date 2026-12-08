@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Royal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#262626">
 <style>
 :root{--bg:#262626;--bar:#c2c2c2;--card:#303030;--line:#4a4a4a;--text:#e8e8e8;--gold:#e8b923;--ink:#111;--nav:#1a1a1a}
 [data-theme="light"]{--bg:#cdcdcd;--card:#e4e4e4;--line:#aaa;--text:#1a1a1a;--bar:#9a9a9a;--nav:#bbb}
@@ -50,6 +53,9 @@ input:focus{border-color:var(--gold)}
 #modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:30}
 #modal .card{min-width:260px;text-align:center}
 .tag{font-size:13px;opacity:.7}
+textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);background:#00000030;color:var(--text);width:100%;margin-bottom:10px;border-radius:0;outline:0;min-height:90px;resize:vertical}
+textarea:focus{border-color:var(--gold)}
+.annx{white-space:pre-wrap;word-break:break-word}
 .ai{text-align:center;font-size:12px;opacity:.45;margin-top:42px}
 .dev{display:inline-block;background:#1e6fe0;color:#fff;font:700 11px "Segoe UI",sans-serif;letter-spacing:1px;padding:3px 8px;margin-left:8px;vertical-align:middle;text-transform:uppercase}
 .mr{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -92,6 +98,7 @@ input:focus{border-color:var(--gold)}
 <section class="page on" id="home">
   <div class="hero"><svg><use href="#crown"/></svg><div class="logo"><span class="t">The</span><span class="r">Royal</span></div></div>
   <p class="hi" id="hi"></p>
+  <div class="card" id="ann" style="display:none"><h2>Duyuru</h2><div class="annx" id="annx"></div><div class="tag" id="annt" style="margin-top:8px"></div></div>
   <div class="motto">
     <p><span class="y">Saygı</span> hak edilir.</p>
     <p><span class="y">Güven</span> kazanılır.</p>
@@ -110,8 +117,8 @@ input:focus{border-color:var(--gold)}
     <div class="mr"><div class="n">Faiz<small>Yazılan sayının %2'si</small></div><input type="number" min="0" inputmode="decimal" id="g_faiz" placeholder="$" oninput="calc()"><div class="res" id="r_faiz">0$</div></div>
     <div class="sum">
       <div><span>Toplam gelir</span><span id="tot">0$</span></div>
-      <div><span>Faiz kesintisi</span><span id="tf">0$</span></div>
-      <div class="net"><span>Net kâr</span><span id="net">0$</span></div>
+      <div><span>Faiz geliri (%2)</span><span id="tf">0$</span></div>
+      <div class="net"><span>Toplam kâr</span><span id="net">0$</span></div>
     </div>
   </div>
 </section>
@@ -128,6 +135,18 @@ input:focus{border-color:var(--gold)}
   <div class="card">
     <p style="margin-bottom:12px">Arka plan tonu</p>
     <div class="row"><button class="b g" onclick="theme('dark')">Koyu</button><button class="b g" onclick="theme('light')">Açık</button></div>
+  </div>
+  <div class="card">
+    <p style="margin-bottom:6px"><b>Bildirimler</b></p>
+    <p class="tag" style="margin-bottom:10px">Duyurular site kapalıyken de cihazına bildirim olarak gelsin. iPhone'da önce siteyi Safari'den "Ana Ekrana Ekle" ile ekleyip oradan aç.</p>
+    <button class="b" onclick="enablePush()">Bildirimleri Aç</button>
+    <div class="tag" id="pst"></div>
+  </div>
+  <div class="card" id="devbox" style="display:none">
+    <p style="margin-bottom:10px"><b>Duyuru gönder</b> <span class="tag">(sadece geliştirici görür)</span></p>
+    <textarea id="annin" maxlength="500" placeholder="Herkese gidecek duyuru..."></textarea>
+    <button class="b" onclick="postAnn()">Yayınla</button>
+    <div class="tag" id="annst"></div>
   </div>
 </section>
 
@@ -163,6 +182,7 @@ input:focus{border-color:var(--gold)}
   <button data-p="profile"><svg><use href="#i-user"/></svg></button>
 </nav>
 
+<div id="annm" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:20px"><div class="card" style="width:100%;max-width:340px;margin:0"><h2>Yeni Duyuru</h2><div class="annx" id="annpx"></div><button class="b" style="margin:14px 0 0" onclick="closeAnn()">Tamam</button></div></div>
 <div id="plist" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:20px" onclick="if(event.target===this)this.style.display='none'"><div class="card" style="width:100%;max-width:320px;margin:0"><h2>Çete Üyeleri</h2><input id="ms" placeholder="İsim ara..." oninput="renderList()" autocomplete="off"><div id="mlist" style="max-height:48vh;overflow:auto"></div></div></div>
 <div id="modal" onclick="this.style.display='none'"><div class="card">
   <img id="mimg" class="av big" alt=""><h3><span id="mname"></span><span id="mbadge"></span></h3><p id="mstat" class="tag"></p>
@@ -179,6 +199,8 @@ const FIREBASE_CONFIG={
   appId:"1:170529459223:web:8efcd83227e5abc82ea052"
 };
 const DOMAIN='@theroyal.game';
+const VAPID_KEY="BBb1Uf5j8ZrpP5fxOg935aEnu9Udbk4eRSwVjxCr2TIuAooqTWoPG7v0Khq1RUpYAR3NJxuGwyucSvTbHNbZiRg"; // Firebase > Proje ayarları > Cloud Messaging > Web Push sertifikaları > anahtar çifti (public key)
+const PUSH_URL="https://royal-push.cnrr.workers.dev"; // bildirim gönderen Cloudflare Worker adresi
 const MEMBERS=["abramonarch", "AloneDark46", "AlooWaxy", "arda_caldemir", "Arthur.", "Ayhan.", "BenzinMisali", "CarlJhonson", "Chievsta", "CrowL", "Demise.", "dipsy", "Dread", "Ecee", "emrcnn", "EnriquE", "ero.", "fehmi_yaman", "Fiero", "GqkanBabaYT", "Gwizdek", "Husamviyuviyu", "ihsan1910", "JonieR", "KaraAslan", "Lance.", "lil_can", "Lofyt", "lpgmisali", "Lucizel", "Luzy.", "maraz", "Marazali_", "Me..", "Mete_kalender", "MRT", "Murat.", "necip2", "Officer", "OGKayra", "omar_Polatalemdar", "Ouz.", "Reawalp.", "Ringleader", "Rivacy", "Sherlock", "SlayGet0r", "soul", "static.", "Umutcan_0307", "Wrench", "xxx", "ykkral"]; // yeni üye eklerken Firebase kurallarına da ekle
 const keyOf=n=>String(n).toLowerCase().replace(/\./g,'-dot-'); // e-posta ve veritabanı anahtarı için nokta kodlaması
 const emailOf=n=>keyOf(n)+DOMAIN;
@@ -200,12 +222,12 @@ theme(localStorage.getItem('tr_theme')||'dark');
 /* Kâr hesabı */
 function calc(){const P={esrar:250,kokain:500,eroin:600,meth:450},f=n=>(Math.round(n*100)/100).toLocaleString('tr')+'$';let t=0;
   for(const k in P){const v=(+$('g_'+k).value||0)*P[k];$('r_'+k).textContent=f(v);t+=v}
-  const fz=(+$('g_faiz').value||0)*0.02;$('r_faiz').textContent=f(fz);$('tot').textContent=f(t);$('tf').textContent='-'+f(fz);$('net').textContent=f(t-fz)}
+  const fz=(+$('g_faiz').value||0)*0.02;$('r_faiz').textContent=f(fz);$('tot').textContent=f(t);$('tf').textContent='+'+f(fz);$('net').textContent=f(t+fz)}
 
 /* Firebase yükle */
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const load=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=no;document.head.append(e)});
-load(V+'app-compat.js').then(()=>Promise.all([load(V+'auth-compat.js'),load(V+'database-compat.js')])).then(()=>{
+load(V+'app-compat.js').then(()=>Promise.all([load(V+'auth-compat.js'),load(V+'database-compat.js'),load(V+'messaging-compat.js')])).then(()=>{
   firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();
   auth.onAuthStateChanged(u=>{if(!u)return;
     const n=MEMBERS.find(m=>emailOf(m)===u.email);
@@ -267,6 +289,28 @@ function profile(n){
   $('mstat').innerHTML='<span class="dot" style="background:'+(on?'#3ddc84':'#888')+'"></span>'+st;
   $('modal').style.display='flex'}
 
+let ANNKEY=null;
+function closeAnn(){$('annm').style.display='none';if(ANNKEY)localStorage.setItem('tr_ann',ANNKEY)}
+function postAnn(){const x=$('annin').value.trim();if(!x||!db)return;$('annst').textContent='Gönderiliyor...';
+  db.ref('announcements').push({t:firebase.database.ServerValue.TIMESTAMP,x:x.slice(0,500),by:me})
+   .then(()=>{$('annin').value='';$('annst').textContent='Duyuru yayınlandı. Bildirim gönderiliyor...';
+     return auth.currentUser.getIdToken().then(t=>fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:t,title:'The Royal',body:x.slice(0,200)})}))
+       .then(r=>r.json()).then(j=>{$('annst').textContent=j.error?'Duyuru yayınlandı ama bildirim gitmedi: '+j.error:'Duyuru yayınlandı. Bildirim gönderilen cihaz: '+j.sent})
+       .catch(()=>{$('annst').textContent='Duyuru yayınlandı ama bildirim servisine ulaşılamadı.'})})
+   .catch(()=>{$('annst').textContent='Gönderilemedi. Firebase kuralları güncel mi?'})}
+async function regToken(){
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+  const t=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  if(!t)throw new Error('token alınamadı');
+  await db.ref('tokens/'+keyOf(me)+'/'+t).set(firebase.database.ServerValue.TIMESTAMP);return t}
+async function enablePush(){const st=$('pst');
+  try{
+    if(!VAPID_KEY)return st.textContent='Kurulum eksik (VAPID anahtarı yok).';
+    if(!('Notification' in window)||!('serviceWorker' in navigator)||!firebase.messaging.isSupported())return st.textContent='Bu tarayıcı bildirimi desteklemiyor. iPhone kullanıyorsan siteyi önce ana ekrana ekle.';
+    const p=await Notification.requestPermission();
+    if(p!=='granted')return st.textContent='İzin verilmedi. Tarayıcı ayarlarından bu site için bildirimlere izin ver.';
+    await regToken();st.textContent='Bildirimler açık.'
+  }catch(e){st.textContent='Hata: '+(e.code||e.message)}}
 function start(){
   $('auth').style.display='none';$('pname').textContent=me;$('pbadge').innerHTML=badge(me);
   $('hi').textContent='HOŞ GELDİN, '+me.toUpperCase();$('cmode').textContent='Canlı sohbet';
@@ -277,6 +321,12 @@ function start(){
     pr.child('online').set(true)});
   db.ref('presence').on('value',s=>{PRES=s.val()||{};$('pimg').src=avOf(me);
     document.querySelectorAll('img[data-u]').forEach(i=>i.src=avOf(i.dataset.u))});
+  if(isDev(me))$('devbox').style.display='block';
+  if(VAPID_KEY&&window.Notification&&Notification.permission==='granted')regToken().then(()=>{$('pst').textContent='Bildirimler açık.'}).catch(()=>{});
+  db.ref('announcements').limitToLast(1).on('child_added',s=>{const a=s.val();ANNKEY=s.key;
+    $('annx').textContent=a.x;$('annt').textContent=new Date(a.t).toLocaleString('tr',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    $('ann').style.display='block';
+    if(localStorage.getItem('tr_ann')!==s.key){$('annpx').textContent=a.x;$('annm').style.display='flex'}});
   db.ref('messages').limitToLast(60).on('child_added',s=>row(s.val()));
 }
 </script>
